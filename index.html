@@ -2334,5 +2334,57 @@
 })();
 </script>
 
+
+<!-- GoatCounter analytics: pageviews plus slide-progress events. Added on its own; does not change the deck. -->
+<script data-goatcounter="https://sushma.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var DECK = 'scripbox-case-study';
+  var sent = {};
+  function send(name){
+    if (sent[name]) return;
+    sent[name] = true;
+    var tries = 0;
+    (function attempt(){
+      if (window.goatcounter && window.goatcounter.count){
+        try { window.goatcounter.count({ path: DECK + '/' + name, title: DECK + ' ' + name, event: true }); } catch(e){}
+      } else if (tries++ < 20){
+        setTimeout(attempt, 500);
+      }
+    })();
+  }
+  function check(){
+    var all = document.querySelectorAll('.slide');
+    var total = all.length;
+    if (!total) return;
+    var idx = -1;
+    for (var i = 0; i < total; i++){ if (all[i].classList.contains('active')){ idx = i; break; } }
+    if (idx < 0) return;
+    var pct = (idx + 1) / total;
+    if (idx >= 1) send('started');
+    if (pct >= 0.25) send('reached-25');
+    if (pct >= 0.5) send('reached-50');
+    if (pct >= 0.75) send('reached-75');
+    if (idx === total - 1) send('reached-end');
+  }
+  function init(){
+    var all = document.querySelectorAll('.slide');
+    if (window.MutationObserver){
+      var mo = new MutationObserver(check);
+      for (var i = 0; i < all.length; i++){ mo.observe(all[i], { attributes: true, attributeFilter: ['class'] }); }
+    }
+    var visibleMs = 0, last = Date.now();
+    setInterval(function(){
+      var now = Date.now();
+      if (document.visibilityState === 'visible') visibleMs += now - last;
+      last = now;
+      if (visibleMs >= 60000) send('time-60s');
+      if (visibleMs >= 180000) send('time-3min');
+    }, 5000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
 </body>
 </html>
